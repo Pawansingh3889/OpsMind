@@ -18,6 +18,8 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 # Custom markers for the eval harness (tests/eval/).
 # Library path runs in CI; LLM path is opt-in locally.
+pythonpath = ["."]
+testpaths = ["tests"]
 markers = [
     "eval_library: library fast-path eval — no Ollama required",
     "eval_llm: LLM-path eval — requires Ollama with gemma3:12b on localhost",
