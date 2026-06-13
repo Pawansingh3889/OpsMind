@@ -1,9 +1,8 @@
 # Connecting OpsMind to a production database
 
-Step-by-step setup for pointing OpsMind at a real ERP (SI Integreater,
-SAP, or any SQL Server / PostgreSQL database) instead of the bundled
-SQLite demo. Written for the moment a Hull-plant deployment goes live
-and stays useful for plant-2 onboarding under the AKT 6 scope.
+Step-by-step setup for pointing OpsMind at a real ERP (SAP, SQL Server,
+PostgreSQL, or any similar database) instead of the bundled SQLite demo.
+Written for the moment a real deployment goes live.
 
 > **TL;DR.** Three independent layers of read-only enforcement:
 > Layer 1 (DB grants), Layer 2 (connection string flag), Layer 3
@@ -23,8 +22,7 @@ and stays useful for plant-2 onboarding under the AKT 6 scope.
 ## What this guide doesn't cover
 
 - Network configuration (firewalls, VPN, jump hosts) — talk to IT.
-- Schema mapping for the new database — see
-  [`multi-plant-deployment.md`](multi-plant-deployment.md) § Step 3.
+- Schema mapping for the new database — see the `schema.yaml` mapping steps below.
 - Initial OpsMind install / Ollama setup — see the main `README.md`.
 
 ## Hard non-negotiables
@@ -45,7 +43,7 @@ and stays useful for plant-2 onboarding under the AKT 6 scope.
 This is the DBA conversation. Grant `SELECT` only, then explicitly
 `DENY` everything else so a future grant cannot silently widen access.
 
-### SQL Server (SI Integreater and similar)
+### SQL Server
 
 ```sql
 -- Run on the production database as a DBA.
@@ -62,7 +60,7 @@ GO
 
 -- 3. Grant SELECT on the schemas OpsMind needs.
 GRANT SELECT ON SCHEMA::dbo TO opsmind_ro;
--- If SI Integreater uses other schemas, add them explicitly:
+-- If your ERP uses other schemas, add them explicitly:
 -- GRANT SELECT ON SCHEMA::production TO opsmind_ro;
 -- GRANT SELECT ON SCHEMA::compliance TO opsmind_ro;
 
@@ -298,8 +296,7 @@ WantedBy=multi-user.target
 ### 6. Schema mapping before go-live
 
 Edit `schema.yaml` for the production schema before pointing OpsMind
-at the real DB. See [`multi-plant-deployment.md`](multi-plant-deployment.md)
-§ Step 3 for the pattern.
+at the real DB.
 
 ---
 
@@ -319,7 +316,7 @@ the production data, runs entirely on-prem). Minimum scope:
   - Login name:   opsmind_ro
   - Authentication: [Windows auth preferred / SQL auth if needed]
   - Grants:       SELECT on the schemas OpsMind needs ([dbo] and any
-                  SI Integreater app schemas the tool will query)
+                  ERP app schemas the tool will query)
   - Explicit DENY on INSERT, UPDATE, DELETE, ALTER, CREATE, DROP, EXECUTE
                   on the same schemas
   - No EXECUTE on any stored procedures or extended stored procedures
@@ -395,9 +392,4 @@ on all writes" reads as a routine grant request.
 
 - [`README.md`](../README.md) § Scope — what OpsMind does and
   deliberately doesn't query
-- [`multi-plant-deployment.md`](multi-plant-deployment.md) § Steps 2-3
-  — connection string and schema mapping in context of a multi-plant
-  rollout
-- [`tests/eval/AKT6-extension.md`](../tests/eval/AKT6-extension.md) —
-  validation methodology for production deployments
 - `AGENTS.md` (project root) — architecture and safety stack overview
