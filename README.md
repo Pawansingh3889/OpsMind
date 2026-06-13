@@ -27,15 +27,13 @@
 OpsMind is part of a small set of on-prem tools for regulated manufacturing data. The three work cleanly on their own but compose into a platform:
 
 - **[sql-sop](https://github.com/Pawansingh3889/sql-guard)** — Static SQL safety layer. OpsMind generates SQL via the LLM; sql-sop validates that SQL against 44 rules before execution. Read-only enforcement plus static pattern checks, defence in depth.
-- **[Manufacturing Compliance Dashboard](https://github.com/Pawansingh3889/manufacturing-compliance-dashboard)** — Live BRC/HACCP dashboard for the same manufacturing data OpsMind queries. The audit-trail surface for the platform; OpsMind is the operator-facing query layer.
-
-See [`docs/multi-plant-deployment.md`](docs/multi-plant-deployment.md) for the runbook to deploy OpsMind at a second plant — the in-flight Innovate UK AKT 6 scope.
+- **[Manufacturing Compliance Dashboard](https://github.com/Pawansingh3889/manufacturing-compliance-dashboard)** — a live BRC/HACCP compliance dashboard that pairs with OpsMind's query layer.
 
 ---
 
 ## What Problem Does This Solve?
 
-Factory managers and shift leads need answers from production data — yield, waste, compliance, traceability. Today, they either write SQL themselves (error-prone), wait for IT (slow), or export to Excel (outdated by the time it opens). OpsMind lets anyone type a question in plain English and get an answer in seconds, directly from the production database.
+Factory managers and shift leads need answers from production data — yield, waste, compliance, traceability. Today, they either write SQL themselves (error-prone), wait for IT (slow), or export to Excel (outdated by the time it opens). OpsMind lets anyone type a question in plain English and get an answer in seconds, directly from the database.
 
 ### Key Features
 
@@ -58,9 +56,21 @@ Factory managers and shift leads need answers from production data — yield, wa
 
 ---
 
+## Why this matters for agentic AI
+
+The 2026 agentic-AI reports (McKinsey, Deloitte, and others) keep landing on the same point: enterprises don't lack agents, they lack **governed** ones — only about one in five has mature oversight, and most projects stall on data foundations and governance, not the model. OpsMind is built the way those reports say an agent should be:
+
+- **read-only** by default — only `SELECT`/`WITH`; writes blocked
+- every query **validated and audit-logged** (`logs/audit.jsonl`) for traceability
+- **scoped** away from questions it shouldn't answer (real-time temperature stays with the certified monitoring loop)
+- **measured** by an eval harness, not vibes
+- **on-prem** — nothing leaves the network
+
+---
+
 Manufacturing teams query data through Excel exports and IT requests. OpsMind lets any operator ask the database in English — offline, on-prem, no API keys.
 
-Includes production ERP integration with 19 tables covering batch-centric runs, waterfall yield tracking (Premium/Standard/Export tiers), batch lineage for OCM scan-back traceability, and shelf life management.
+It works against a manufacturing schema mapped into business domains (production, traceability, orders, compliance, staff, suppliers, waste), so each question is routed to the right tables before the LLM ever sees them.
 
 ---
 
@@ -303,9 +313,9 @@ production:
 # Also: orders, staff, stock, compliance
 ```
 
-> **Production ERP integration:** Includes 19 production ERP tables (runs, traceability, non-conformance, shifts, despatch, shelf life, yield tiers, plus `prod_temperature_logs` referenced from the compliance domain for batch traceability) with 6 pre-built SQL queries and 3 production-specific push alerts. Temperature data is not queryable through the NL surface — see the scope note above.
+> **Schema mapping:** OpsMind maps a manufacturing schema into 6 business domains (production, traceability, orders, compliance, staff, suppliers), with pre-built SQL queries and production push alerts. Temperature data is not queryable through the NL surface — see the scope note above.
 
-> Production data follows a batch-centric run structure: one batch feeds one run producing multiple products across RSPCA (Tier 1), GG (Tier 2), and catch-all (Tier 3) tiers. The schema registry maps these tables to 6 business domains for efficient NL-to-SQL query generation.
+> The schema can model a batch-centric run structure (one batch feeding one run that produces several products), and the registry maps the tables to business domains for efficient NL-to-SQL generation.
 
 ## Production Queries
 
