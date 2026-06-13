@@ -17,8 +17,7 @@ Why scaffolding and not inference: in a BRC audit the assessor asks
 *verdict* is a liability — it invites the question "did you check the
 AI was right?" A *scaffold* that gathers evidence and leaves the
 judgement to a named human is a productivity gain with none of that
-risk. See ``docs/architecture.md`` and ``tests/eval/AKT6-extension.md``
-(v1.1) for the rationale.
+risk. See ``docs/architecture.md`` for the rationale.
 
 Nothing here writes to the database. All queries are SELECT-only and
 flow through ``modules.database.query``.

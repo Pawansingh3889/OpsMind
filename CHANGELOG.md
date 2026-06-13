@@ -25,8 +25,7 @@ cut (none today; see `GOVERNANCE.md` § Release cadence for the rule).
   is the deliberate BRC-audit boundary: OpsMind correlates and
   retrieves; a competent human concludes. 15 unit tests in
   `tests/unit/test_rca.py` lock the audit boundary and the correlation
-  contract. Realises the v1.1 RCA-scaffolding line on the AKT 6 roadmap
-  (`tests/eval/AKT6-extension.md`).
+  contract.
 
 ## [0.3.1] - 2026-05-24
 

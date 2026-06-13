@@ -2,8 +2,8 @@
 
 > Audience: corporate IT, network security, infrastructure managers, and BRC
 > auditors evaluating whether OpsMind can be deployed alongside production-
-> critical factory floor systems (OCM scan-back, SI weighing scales,
-> packing-line PLCs, ERP integration layer).
+> critical factory floor systems (weighing and packing lines, PLCs, and
+> the ERP integration layer).
 >
 > Intent: document the controls that make the platform safe to run against
 > production data and demonstrate, control by control, that OpsMind cannot
@@ -94,7 +94,7 @@ than trust the summary table.
                                                          │ async replication
                                                          ▼
                                               ┌──────────────────────┐
-                                              │ Production primary   │  ◀── OCM, SI scales, ERP
+                                              │ Production primary   │  ◀── floor systems + ERP
                                               │ (OPSMIND NEVER       │
                                               │  CONNECTS HERE)      │
                                               └──────────────────────┘
@@ -119,7 +119,7 @@ to IT:
 1. **Process isolation from the Windows host.** The container's process
    table is a separate kernel namespace inside the WSL2/Hyper-V Linux
    VM. The Streamlit process cannot enumerate, signal, or attach to
-   Windows host processes. ERP fat-client services, SI Integreater
+   Windows host processes. ERP fat-client services, integrator
    agents, or scanner middleware running on the same laptop are
    invisible to OpsMind.
 2. **Filesystem isolation.** Only two host paths are bind-mounted
@@ -260,7 +260,7 @@ desk. Effect for IT:
 
 Two reasons, both physical:
 
-1. **The OCM / SI / packing-line traffic hits the primary.** OpsMind
+1. **The production line traffic hits the primary.** OpsMind
    hits the replica. They are different database instances on different
    storage. There is no lock contention because there is no shared lock
    manager.
@@ -271,8 +271,8 @@ Two reasons, both physical:
    primary; the replica's apply process is asynchronous from the
    reader's perspective.
 
-The maximum latency OpsMind can introduce on production OCM scan-back
-or SI weigh transactions is **zero**, by construction. The replica's
+The maximum latency OpsMind can introduce on production line
+transactions is **zero**, by construction. The replica's
 own replication lag (typically <1s) is a property of the storage
 layer, not of OpsMind's query load.
 
@@ -613,7 +613,6 @@ described in this document.
 ## 14. Related documents
 
 - `docs/connect-to-production-database.md` — DBA-facing setup runbook for L1 + L2
-- `docs/multi-plant-deployment.md` — extending the architecture to a second plant
 - `SECURITY.md` — vulnerability disclosure policy
 - `CHANGELOG.md` — version-by-version change log
 - sql-guard repo: github.com/Pawansingh3889/sql-guard — L3 implementation

@@ -6,7 +6,7 @@ Status: Accepted
 
 OpsMind generates SQL from natural language and runs it against a
 production database that sits alongside systems the factory cannot
-afford to disturb — OCM scan-back, SI weighing scales, the ERP. The
+afford to disturb — the production line systems and the ERP. The
 failure that must never happen is a generated statement that writes to,
 locks, or corrupts that data.
 
@@ -40,7 +40,7 @@ other.
   defence-in-depth, not a single point of trust. Each layer is
   independently verifiable (a write-attempt test per layer).
 - **Good:** OpsMind reads from a replica, sharing no lock manager with
-  the production primary — so it cannot add latency to OCM/SI writes
+  the production primary — so it cannot add latency to production writes
   by construction, not just by policy.
 - **Bad:** four layers are more to configure and document (hence
   `docs/connect-to-production-database.md`). The DBA must set up L1+L2;

@@ -58,7 +58,7 @@ Factory managers and shift leads need answers from production data — yield, wa
 
 ## Why this matters for agentic AI
 
-The 2026 agentic-AI reports (McKinsey, Deloitte, and others) keep landing on the same point: enterprises don't lack agents, they lack **governed** ones — only about one in five has mature oversight, and most projects stall on data foundations and governance, not the model. OpsMind is built the way those reports say an agent should be:
+The 2026 agentic-AI reports (McKinsey, Deloitte, and others) keep landing on the same point: enterprises don't lack agents, they lack **governed** ones — only about one in five has mature oversight, and most projects stall on data foundations and governance, not the model. The shift they describe is from *approving tools* to *commissioning, onboarding, and governing agents like digital employees* — scoped, supervised, and accountable. OpsMind is built that way:
 
 - **read-only** by default — only `SELECT`/`WITH`; writes blocked
 - every query **validated and audit-logged** (`logs/audit.jsonl`) for traceability

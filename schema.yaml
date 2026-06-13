@@ -8,7 +8,7 @@
 # FOR YOUR SQL SERVER: Uncomment and edit the section below to map
 # your actual table and column names.
 #
-# Example for a real SQL Server ERP (SI Integreater):
+# Example for a real SQL Server ERP:
 #
 # traceability:
 #   description: Batch traceability from intake to dispatch

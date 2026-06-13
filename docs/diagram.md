@@ -34,7 +34,7 @@ flowchart TD
     DOMAIN -.->|context| RAG
 
     EXEC -->|SELECT only| REPLICA["Read-only replica<br/>(SQL Server / PostgreSQL)"]
-    REPLICA -.->|async replication| PRIMARY["Production primary<br/>OCM · SI scales · ERP<br/>(OpsMind never connects here)"]
+    REPLICA -.->|async replication| PRIMARY["Production primary<br/>critical floor systems + ERP<br/>(OpsMind never connects here)"]
 
     EXPLAIN --> ANSWER["Answer to operator"]
 

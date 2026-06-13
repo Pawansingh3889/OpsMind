@@ -9,8 +9,8 @@ This guide is the **scale + data-flow** companion to two existing docs:
 - [`connect-to-production-database.md`](connect-to-production-database.md)
   — the DBA-facing read-only connection setup (grants, connection
   string, the three safety layers). Do that **first**.
-- [`multi-plant-deployment.md`](multi-plant-deployment.md) — extending
-  the schema map to a second site.
+- [`schema.yaml`](../schema.yaml) — the domain-to-table mapping you edit
+  for a new database.
 
 This doc assumes the connection is already proven read-only and
 focuses on the question that only shows up at scale: *how do you query
@@ -77,8 +77,8 @@ OPSMIND_DB=mssql+pyodbc://opsmind_ro:<pw>@HOST:1433/YourDB?driver=ODBC+Driver+17
 ```
 
 **Point this at a read replica / Always-On secondary, never the
-primary.** Analytical queries on the primary contend with OCM
-scan-back and SI scale writes. The replica shares no lock manager with
+primary.** Analytical queries on the primary contend with production
+line writes. The replica shares no lock manager with
 the primary, so OpsMind cannot add latency to the line. This is the
 whole reason the connection model exists.
 
@@ -245,8 +245,8 @@ make eval-llm              # full, needs Ollama
 ```
 
 The eval step is the one that turns "we connected it" into "we
-validated it" — the same discipline the AKT 6 validation report is
-built on. Don't skip it.
+validated it" — the same discipline a production validation needs.
+Don't skip it.
 
 ---
 
@@ -285,6 +285,4 @@ A bigger, faster, real database behind the same boundaries.
 ## Related documents
 
 - [`connect-to-production-database.md`](connect-to-production-database.md) — read-only connection setup (do first)
-- [`multi-plant-deployment.md`](multi-plant-deployment.md) — second-plant onboarding
 - [`architecture.md`](architecture.md) — full system + safety model, DuckDB cache design
-- `tests/eval/AKT6-extension.md` — how the eval harness scales to validate a new deployment
