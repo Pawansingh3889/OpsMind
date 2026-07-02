@@ -1,0 +1,199 @@
+# sql-steward semantic layer for FloorMind's production database.
+#
+# This file is the whole contract between an agent and the factory data. There
+# is no run_sql tool: an agent can read what is described here and nothing
+# else. Staff pay, operator identities, and anything not listed are
+# unreachable by construction, not by prompt. Point the governed stack at this
+# file with SQL_STEWARD_LAYER (and the db with SQL_STEWARD_DB_URL).
+
+dialect: sqlite
+
+entities:
+  runs:
+    table: prod_runs
+    primary_key: run_number
+    description: One production run on one line, with target vs actual and yield.
+    fields:
+      run_number: {type: text}
+      production_date: {type: text}
+      shift_code: {type: text}
+      prod_line: {type: text}
+      product_code: {type: text}
+      target_qty_kg: {type: numeric}
+      actual_qty_kg: {type: numeric}
+      waste_kg: {type: numeric}
+      yield_pct: {type: numeric, description: Output as a percentage of input.}
+      status: {type: text}
+      created_by: {type: text, pii: PERSON}
+
+  run_totals:
+    table: prod_run_totals
+    primary_key: run_number
+    description: Pack-level rollup per run, including giveaway and downtime.
+    fields:
+      run_number: {type: text}
+      total_packs: {type: int}
+      total_weight_kg: {type: numeric}
+      avg_weight_g: {type: numeric}
+      giveaway_kg: {type: numeric, description: Product given away above label weight.}
+      giveaway_pct: {type: numeric}
+      reject_count: {type: int}
+      downtime_mins: {type: numeric}
+
+  products:
+    table: prod_products
+    primary_key: product_code
+    description: Finished products and their pack and safety attributes.
+    fields:
+      product_code: {type: text}
+      description: {type: text}
+      category: {type: text}
+      customer: {type: text}
+      pack_size_g: {type: numeric}
+      shelf_life_days: {type: int}
+      allergens: {type: text}
+
+  despatch:
+    table: prod_despatch
+    primary_key: despatch_id
+    description: Outbound despatches with cold-chain temperature at loading.
+    fields:
+      despatch_id: {type: int}
+      order_number: {type: text}
+      customer: {type: text}
+      product_code: {type: text}
+      qty_kg: {type: numeric}
+      despatch_date: {type: text}
+      vehicle_temp_c: {type: numeric}
+      status: {type: text}
+
+  non_conformance:
+    table: prod_non_conformance
+    primary_key: nc_id
+    description: Quality non-conformances raised against runs.
+    fields:
+      nc_id: {type: int}
+      nc_date: {type: text}
+      run_number: {type: text}
+      product_code: {type: text}
+      nc_type: {type: text}
+      severity: {type: text}
+      status: {type: text}
+      raised_by: {type: text, pii: PERSON}
+
+  temperature:
+    table: prod_temperature_logs
+    primary_key: log_id
+    description: Cold-room and line temperature readings against target range.
+    fields:
+      log_id: {type: int}
+      location: {type: text}
+      reading_time: {type: text}
+      temp_celsius: {type: numeric}
+      in_range: {type: int, description: 1 when the reading was inside target.}
+      recorded_by: {type: text, pii: PERSON}
+
+# Operator identities are blocked outright: any field tagged with these PII
+# kinds is refused at compile time, whatever the caller's role.
+policy:
+  block_pii: [PERSON, EMAIL_ADDRESS, PHONE_NUMBER, CREDIT_CARD]
+  max_rows: 1000
+
+joins:
+  - left: runs
+    right: products
+    on: runs.product_code = products.product_code
+  - left: run_totals
+    right: runs
+    on: run_totals.run_number = runs.run_number
+  - left: despatch
+    right: products
+    on: despatch.product_code = products.product_code
+
+metrics:
+  yield_avg:
+    entity: runs
+    aggregate: avg
+    field: yield_pct
+    description: Average production yield percentage.
+    dimensions_allowed: [prod_line, product_code, production_date, shift_code, products.category]
+    filters_allowed: [prod_line, product_code, production_date, shift_code, status]
+
+  waste_total:
+    entity: runs
+    aggregate: sum
+    field: waste_kg
+    description: Total waste in kilograms.
+    dimensions_allowed: [prod_line, product_code, production_date]
+    filters_allowed: [prod_line, product_code, production_date]
+
+  giveaway_total:
+    entity: run_totals
+    aggregate: sum
+    field: giveaway_kg
+    description: Total giveaway above label weight, in kilograms.
+    dimensions_allowed: [runs.prod_line, runs.product_code]
+    filters_allowed: [runs.prod_line, runs.product_code]
+
+  downtime_total:
+    entity: run_totals
+    aggregate: sum
+    field: downtime_mins
+    description: Total line downtime in minutes.
+    dimensions_allowed: [runs.prod_line, runs.production_date]
+    filters_allowed: [runs.prod_line, runs.production_date]
+
+  despatch_kg:
+    entity: despatch
+    aggregate: sum
+    field: qty_kg
+    description: Kilograms despatched.
+    dimensions_allowed: [customer, product_code, status, despatch_date]
+    filters_allowed: [customer, product_code, status, despatch_date]
+
+  readings_out_of_range:
+    entity: temperature
+    aggregate: count
+    field: "*"
+    description: Temperature readings outside the target range.
+    dimensions_allowed: [location]
+    filters_allowed: [location, in_range]
+
+checks:
+  run_number_present:
+    entity: runs
+    kind: not_null
+    field: run_number
+    severity: error
+
+  run_number_unique:
+    entity: runs
+    kind: unique
+    field: run_number
+    severity: error
+
+  product_code_present:
+    entity: runs
+    kind: not_null
+    field: product_code
+    severity: error
+
+  yield_in_range:
+    entity: runs
+    kind: range
+    field: yield_pct
+    min: 0
+    max: 100
+    severity: error
+
+  despatch_temp_present:
+    entity: despatch
+    kind: not_null
+    field: vehicle_temp_c
+    severity: error
+
+  runs_have_data:
+    entity: runs
+    kind: row_count_min
+    min: 1
+    severity: error
