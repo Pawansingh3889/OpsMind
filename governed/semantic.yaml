@@ -93,6 +93,24 @@ entities:
       in_range: {type: int, description: 1 when the reading was inside target.}
       recorded_by: {type: text, pii: PERSON}
 
+  money_summary:
+    table: money_summary
+    primary_key: category
+    description: Where the money is going, one row per priced leak (built by money-loop).
+    fields:
+      category: {type: text, description: "waste, giveaway, downtime, or overtime"}
+      amount_gbp: {type: numeric, description: Cost of the leak in GBP.}
+      pct_of_revenue: {type: numeric}
+
+  money_by_line:
+    table: money_by_line
+    primary_key: line
+    description: The priced leaks broken down by production line.
+    fields:
+      category: {type: text}
+      line: {type: text}
+      amount_gbp: {type: numeric}
+
 # Operator identities are blocked outright: any field tagged with these PII
 # kinds is refused at compile time, whatever the caller's role.
 policy:
@@ -158,6 +176,22 @@ metrics:
     description: Temperature readings outside the target range.
     dimensions_allowed: [location]
     filters_allowed: [location, in_range]
+
+  money_leak_total:
+    entity: money_summary
+    aggregate: sum
+    field: amount_gbp
+    description: Total cost of the priced leaks (waste, giveaway, downtime, overtime) in GBP.
+    dimensions_allowed: [category]
+    filters_allowed: [category]
+
+  money_leak_by_line:
+    entity: money_by_line
+    aggregate: sum
+    field: amount_gbp
+    description: Cost of the priced leaks per production line, in GBP.
+    dimensions_allowed: [category, line]
+    filters_allowed: [category, line]
 
 checks:
   run_number_present:

@@ -1,0 +1,10 @@
+name: money_loop
+version: "1.0"
+profile: money_loop
+model-paths: ["models"]
+models:
+  money_loop:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

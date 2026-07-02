@@ -1,0 +1,13 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: production
+      - name: products
+      - name: waste_log
+      - name: orders
+      - name: staff
+      - name: prod_runs
+      - name: prod_run_totals
+      - name: prod_shifts

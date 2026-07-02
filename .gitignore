@@ -7,3 +7,7 @@ data/chroma_store/
 dist/
 build/
 .streamlit/secrets.toml
+money-loop/warehouse.duckdb
+money-loop/transform/target/
+money-loop/transform/logs/
+money-loop/ingest/.dlt/
