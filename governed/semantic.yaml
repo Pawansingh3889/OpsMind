@@ -66,6 +66,7 @@ entities:
       despatch_date: {type: text}
       vehicle_temp_c: {type: numeric}
       status: {type: text}
+      run_number: {type: text, description: Source production run (stamped by trace-loop).}
 
   non_conformance:
     table: prod_non_conformance
@@ -92,6 +93,53 @@ entities:
       temp_celsius: {type: numeric}
       in_range: {type: int, description: 1 when the reading was inside target.}
       recorded_by: {type: text, pii: PERSON}
+
+  genealogy:
+    table: trace_genealogy
+    primary_key: rowid
+    description: >
+      Flat batch genealogy built by trace-loop: raw batch (vessel, supplier,
+      catch area) through production run to despatched customer. Filter by
+      batch_code for forward recall scope; by order_number or customer to
+      trace a delivery back to source.
+    fields:
+      batch_code: {type: text}
+      supplier: {type: text}
+      species: {type: text}
+      vessel_name: {type: text}
+      catch_area: {type: text}
+      landing_date: {type: text}
+      use_by_date: {type: text}
+      run_number: {type: text}
+      production_date: {type: text}
+      prod_line: {type: text}
+      product_code: {type: text}
+      product: {type: text}
+      allergens: {type: text}
+      order_number: {type: text}
+      customer: {type: text}
+      despatched_kg: {type: numeric}
+      despatch_date: {type: text}
+      despatch_status: {type: text}
+
+  recall:
+    table: trace_recall
+    primary_key: despatch_id
+    description: >
+      Shipped genealogy only (a view over trace_genealogy): every despatch
+      traced back to its raw batch. The entity behind recall-scope questions;
+      product still on site never appears here.
+    fields:
+      batch_code: {type: text}
+      supplier: {type: text}
+      species: {type: text}
+      product_code: {type: text}
+      product: {type: text}
+      order_number: {type: text}
+      customer: {type: text}
+      despatched_kg: {type: numeric}
+      despatch_date: {type: text}
+      despatch_status: {type: text}
 
   money_summary:
     table: money_summary
@@ -127,6 +175,9 @@ joins:
   - left: despatch
     right: products
     on: despatch.product_code = products.product_code
+  - left: despatch
+    right: runs
+    on: despatch.run_number = runs.run_number
 
 metrics:
   yield_avg:
@@ -176,6 +227,24 @@ metrics:
     description: Temperature readings outside the target range.
     dimensions_allowed: [location]
     filters_allowed: [location, in_range]
+
+  recall_scope_kg:
+    entity: recall
+    aggregate: sum
+    field: despatched_kg
+    description: >
+      Kilograms despatched to customers from a raw batch -- the recall scope.
+      Filter by batch_code and group by customer to see who must be called.
+    dimensions_allowed: [batch_code, customer, product, species, supplier, despatch_status]
+    filters_allowed: [batch_code, customer, order_number, supplier, species, product_code, despatch_status]
+
+  recall_customers:
+    entity: recall
+    aggregate: count_distinct
+    field: customer
+    description: How many distinct customers received product from a batch.
+    dimensions_allowed: [batch_code, species, supplier]
+    filters_allowed: [batch_code, supplier, species, despatch_status]
 
   money_leak_total:
     entity: money_summary
@@ -230,4 +299,16 @@ checks:
     entity: runs
     kind: row_count_min
     min: 1
+    severity: error
+
+  genealogy_has_data:
+    entity: genealogy
+    kind: row_count_min
+    min: 1
+    severity: error
+
+  genealogy_batch_present:
+    entity: genealogy
+    kind: not_null
+    field: batch_code
     severity: error
