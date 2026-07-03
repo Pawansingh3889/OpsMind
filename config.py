@@ -4,6 +4,9 @@ import os
 # LLM
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "gemma3:12b")
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+# Optional: pin the model by digest so `ollama pull` silently swapping the
+# weights behind a mutable tag is caught. Blank = fingerprint at runtime.
+OLLAMA_MODEL_DIGEST = os.getenv("OLLAMA_MODEL_DIGEST", "")
 
 # Database
 # Supports SQLite (demo) and SQL Server (production)
