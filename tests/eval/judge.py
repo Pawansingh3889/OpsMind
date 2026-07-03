@@ -25,9 +25,13 @@ Done Right" — cluster failures before tuning prompts).
 """
 from __future__ import annotations
 
+import json
 import math
 import os
+import subprocess
 import sys
+from collections import Counter
+from datetime import datetime, timezone
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -267,6 +271,65 @@ def judge_llm(sample: dict[str, Any]) -> Verdict:
 
 # --- CLI -------------------------------------------------------------------
 
+SCORES_PATH = Path(__file__).with_name("scores.jsonl")
+
+
+def _git_sha() -> str | None:
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=_PROJECT_ROOT,
+            stderr=subprocess.DEVNULL, text=True,
+        ).strip()
+    except Exception:
+        return None
+
+
+def score_summary(verdicts: list[Verdict]) -> dict:
+    """A committable measurement of one eval run: date, code version, model,
+    per-path pass rates, and the failure-mode histogram. This is what turns
+    'measured per release' from a claim into evidence."""
+    try:
+        from config import OLLAMA_MODEL
+    except Exception:
+        OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "unknown")
+    model_digest = None
+    try:
+        from modules.llm import model_fingerprint
+        model_digest = model_fingerprint().get("digest")
+    except Exception:
+        pass
+
+    paths: dict[str, dict] = {}
+    for path in sorted({v.path for v in verdicts}):
+        vs = [v for v in verdicts if v.path == path]
+        passed = sum(1 for v in vs if v.passed)
+        paths[path] = {
+            "passed": passed,
+            "total": len(vs),
+            "pass_rate": round(passed / len(vs), 3) if vs else None,
+        }
+    failure_modes = Counter(v.failure_mode for v in verdicts if not v.passed and v.failure_mode)
+    return {
+        "ts": datetime.now(timezone.utc).isoformat(),
+        "git_sha": _git_sha(),
+        "model": OLLAMA_MODEL,
+        "model_digest": model_digest,
+        "paths": paths,
+        "failure_modes": dict(failure_modes),
+    }
+
+
+def persist_score(verdicts: list[Verdict], path: Path = SCORES_PATH) -> dict:
+    """Append one JSON line for this run. Returns the summary dict."""
+    summary = score_summary(verdicts)
+    try:
+        with path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(summary) + "\n")
+    except OSError:
+        pass
+    return summary
+
+
 def _summarise(verdicts: list[Verdict]) -> str:
     by_path: dict[str, list[Verdict]] = {}
     for v in verdicts:
@@ -299,6 +362,8 @@ def main() -> int:
                 print(f"       failure_mode: {verdict.failure_mode}")
     print()
     print("SUMMARY: " + _summarise(verdicts))
+    summary = persist_score(verdicts)
+    print(f"recorded -> {SCORES_PATH.name}: {json.dumps(summary['paths'])}")
     return 0 if all(v.passed for v in verdicts) else 1
 
 

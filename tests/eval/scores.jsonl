@@ -1,0 +1,1 @@
+{"ts": "2026-07-03T23:25:53.462771+00:00", "git_sha": "f37cd34", "model": "gemma3:12b", "model_digest": null, "paths": {"library": {"passed": 13, "total": 13, "pass_rate": 1.0}}, "failure_modes": {}}
