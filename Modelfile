@@ -16,7 +16,7 @@ RULES:
 
 DATABASE SCHEMA (SQLite demo):
 
-Products: ProductCode, ProductName, Species, Category, CostPerKg, SellPricePerKg, Allergens
+Products: ProductCode, ProductName, Variant, Category, CostPerKg, SellPricePerKg, Allergens
 ProductionBatch: BatchID, BatchNo, ProductCode, ProductionDate, InputKg, OutputKg, WasteKg, YieldPct, LineNo, Shift, OperatorName
 SalesOrders: OrderID, CustomerCode, ProductCode, QuantityKg, OrderDate, DeliveryDate, Status, PricePerKg
 Customers: CustomerCode, CustomerName

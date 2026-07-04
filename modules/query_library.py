@@ -214,9 +214,9 @@ QUERY_LIBRARY = [
     {
         "patterns": [
             r"trace.*(batch|BC-)",
-            r"where.*(fish|cod|salmon|haddock).*(come|from|origin)",
+            r"where.*(product|material|ingredient).*(come|from|origin)",
             r"(batch|trace).*lookup",
-            r"(vessel|catch area|supplier).*batch",
+            r"(supplier|source).*batch",
         ],
         "sql": lambda: """
             SELECT r.run_number, r.production_date,
